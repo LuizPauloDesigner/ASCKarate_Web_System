@@ -1,0 +1,12 @@
+<article class="card card-asck h-100">
+  <a href="{{ url_for('publico.noticia', slug=n.slug) }}" tabindex="-1" aria-hidden="true">
+    <img class="card-img-top capa" src="{{ url_for('uploads', nome=n.capa) }}" alt="" loading="lazy">
+  </a>
+  <div class="card-body d-flex flex-column">
+    <p class="meta"><time datetime="{{ n.data_publicacao }}">{{ n.data_publicacao|data_br }}</time><span class="categoria">{{ n.categoria }}</span></p>
+    <h3 class="card-title">{{ n.titulo }}</h3>
+    <p class="card-text">{{ n.resumo }}</p>
+    <a class="btn btn-asck-vermelho mt-auto align-self-start" href="{{ url_for('publico.noticia', slug=n.slug) }}"
+       aria-label="Leia mais: {{ n.titulo }}">Leia Mais</a>
+  </div>
+</article>

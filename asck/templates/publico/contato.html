@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% from 'partials/banner.html' import banner %}
+{% set titulo_pagina = 'Associe-se' if associar else 'Contato' %}
+{% block titulo %}{{ titulo_pagina }} – ASCK{% endblock %}
+{% block banner %}{{ banner(titulo_pagina, [('A Associação', none)] if associar else []) }}{% endblock %}
+{% block conteudo %}
+<section class="artigo">
+  <p>{% if associar %}Preencha seus dados e conte um pouco sobre sua experiência no karate. A secretaria retornará com as orientações para a filiação.
+     {% else %}Envie sua dúvida, sugestão ou pedido de informações.{% endif %}</p>
+  {% if erros %}<div class="alert alert-danger" role="alert">{% for e in erros %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+  <form method="post" class="row g-3">
+    {{ campo_csrf() }}
+    <input type="hidden" name="assunto" value="{{ 'associacao' if associar else 'contato' }}">
+    <div class="armadilha" aria-hidden="true"><label>Não preencha <input name="site" tabindex="-1" autocomplete="off"></label></div>
+    <div class="col-12"><label class="form-label" for="nome">Nome</label><input class="form-control" id="nome" name="nome" value="{{ dados.nome }}" maxlength="100" required></div>
+    <div class="col-md-7"><label class="form-label" for="email">E-mail</label><input class="form-control" type="email" id="email" name="email" value="{{ dados.email }}" maxlength="150" required></div>
+    <div class="col-md-5"><label class="form-label" for="telefone">Telefone (opcional)</label><input class="form-control" type="tel" id="telefone" name="telefone" value="{{ dados.telefone }}" maxlength="30"></div>
+    <div class="col-12"><label class="form-label" for="mensagem">Mensagem</label><textarea class="form-control" id="mensagem" name="mensagem" rows="5" maxlength="3000" required>{{ dados.mensagem }}</textarea></div>
+    <div class="col-12"><button class="btn btn-asck-vermelho">Enviar</button></div>
+  </form>
+</section>
+{% endblock %}

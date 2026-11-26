@@ -1,0 +1,25 @@
+{% extends 'admin/base.html' %}
+{% block titulo %}Notícias{% endblock %}
+{% block conteudo %}
+<div class="admin-cabecalho">
+  <h1>Notícias</h1>
+  <a class="btn btn-asck-vermelho" href="{{ url_for('admin.nova') }}">+ Nova Notícia</a>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-sm"><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Buscar pelo título" aria-label="Buscar pelo título"></div>
+  <div class="col-sm-3"><select class="form-select" name="status" aria-label="Status">
+    <option value="">Todos os status</option>
+    <option value="publicado" {{ 'selected' if status == 'publicado' }}>Publicados</option>
+    <option value="rascunho" {{ 'selected' if status == 'rascunho' }}>Rascunhos</option>
+  </select></div>
+  <div class="col-sm-auto d-grid"><button class="btn btn-asck-verde">Filtrar</button></div>
+</form>
+{% with itens = noticias %}{% include 'admin/_tabela.html' %}{% endwith %}
+{% if paginas > 1 %}
+  <nav class="mt-3" aria-label="Paginação"><ul class="pagination">
+    {% for i in range(1, paginas + 1) %}
+      <li class="page-item {{ 'active' if i == pagina }}"><a class="page-link" href="{{ url_for('admin.listar', pagina=i, q=q or none, status=status or none) }}">{{ i }}</a></li>
+    {% endfor %}
+  </ul></nav>
+{% endif %}
+{% endblock %}

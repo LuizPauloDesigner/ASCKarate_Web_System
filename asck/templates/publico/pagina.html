@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% from 'partials/banner.html' import banner %}
+{% block titulo %}{{ pagina.titulo }} – ASCK{% endblock %}
+{% block banner %}{{ banner(pagina.titulo, [(pagina.categoria, none)]) }}{% endblock %}
+{% block conteudo %}
+<article class="artigo"><div class="texto">{{ pagina.html|safe }}</div></article>
+{% endblock %}

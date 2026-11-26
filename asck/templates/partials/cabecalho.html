@@ -1,0 +1,61 @@
+<header class="cabecalho">
+  <div class="topo">
+    <div class="container topo-grade">
+      <a class="topo-brasao" href="{{ url_for('publico.inicio') }}">
+        <img src="{{ url_for('static', filename='img/brasao.png') }}" alt="Brasão da ASCK – página inicial" width="383" height="420">
+      </a>
+      <div class="topo-centro">
+        <img class="topo-titulo" src="{{ url_for('static', filename='img/titulo.png') }}" alt="Associação Sul Catarinense de Karate">
+        <div class="acesso">
+          {% if usuario %}
+            <span class="acesso-rotulo"><strong>ASSOCIADOS</strong> Olá, {{ usuario.nome }}</span>
+            <div class="acesso-campos">
+              <a class="btn-acesso" href="{{ url_for('admin.painel') if usuario.papel == 'admin' else url_for('publico.associados') }}">Minha conta</a>
+              <form method="post" action="{{ url_for('publico.sair') }}">{{ campo_csrf() }}<button class="btn-acesso">Sair</button></form>
+            </div>
+          {% else %}
+            <span class="acesso-rotulo"><strong>ASSOCIADOS</strong> Acesso à conta</span>
+            <form class="acesso-campos" method="post" action="{{ url_for('publico.associados') }}">
+              {{ campo_csrf() }}
+              <input name="login" placeholder="Login" aria-label="Login" autocomplete="username" required>
+              <input type="password" name="senha" placeholder="Senha" aria-label="Senha" autocomplete="current-password" required>
+              <button class="btn-acesso">OK</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+      <div class="topo-karateka" aria-hidden="true">
+        <img src="{{ url_for('static', filename='img/karateka.jpg') }}" alt="">
+      </div>
+    </div>
+  </div>
+
+  <nav class="menu" aria-label="Menu principal">
+    <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu-itens">
+      <span class="menu-barras" aria-hidden="true"></span> Menu
+    </button>
+    <ul class="menu-itens" id="menu-itens">
+      {% for rotulo, destino, filhos in MENU %}
+        {% set enderecos = [url_for(destino[0], **destino[1])] %}
+        {% for f in filhos %}{% set _ = enderecos.append(url_for(f[1][0], **f[1][1])) %}{% endfor %}
+        <li class="{{ 'tem-submenu' if filhos }}{{ ' ativo' if request.path in enderecos }}">
+          <div class="menu-linha">
+            <a class="menu-link" href="{{ enderecos[0] }}" {% if filhos %}aria-haspopup="true"{% endif %}>{{ rotulo }}</a>
+            {% if filhos %}
+              <button class="menu-seta" type="button" aria-expanded="false" aria-label="Abrir submenu {{ rotulo }}"></button>
+            {% endif %}
+          </div>
+          {% if filhos %}
+            <div class="submenu">
+              <ul>
+                {% for nome, d in filhos %}
+                  <li><a href="{{ url_for(d[0], **d[1]) }}">{{ nome }}</a></li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
+</header>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block titulo %}Painel{% endblock %} – ASCK Admin</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="admin">
+  {% if usuario and usuario.papel == 'admin' %}
+    <header class="admin-topo">
+      <div class="container admin-barra">
+        <a class="admin-marca" href="{{ url_for('admin.painel') }}">
+          <img src="{{ url_for('static', filename='img/brasao.png') }}" alt="" width="33" height="36"> Painel ASCK
+        </a>
+        <nav class="admin-menu" aria-label="Menu administrativo">
+          {% set atual = request.endpoint %}
+          <a class="{{ 'ativo' if atual == 'admin.painel' }}" href="{{ url_for('admin.painel') }}">Dashboard</a>
+          <a class="{{ 'ativo' if atual in ['admin.listar', 'admin.nova', 'admin.editar'] }}" href="{{ url_for('admin.listar') }}">Notícias</a>
+          <a class="{{ 'ativo' if atual == 'admin.contatos' }}" href="{{ url_for('admin.contatos') }}">Contatos</a>
+          <a class="{{ 'ativo' if atual == 'admin.senha' }}" href="{{ url_for('admin.senha') }}">Senha</a>
+          <a href="{{ url_for('publico.inicio') }}" target="_blank" rel="noopener">Ver site ↗</a>
+          <form method="post" action="{{ url_for('admin.sair') }}">{{ campo_csrf() }}<button>Sair</button></form>
+        </nav>
+      </div>
+    </header>
+  {% endif %}
+  <main class="container py-4">
+    {% if usuario and usuario.senha_padrao and request.endpoint != 'admin.senha' %}
+      <div class="alert alert-warning">Você está usando a senha padrão. <a href="{{ url_for('admin.senha') }}">Troque-a</a> antes de publicar o site na internet.</div>
+    {% endif %}
+    {% with avisos = get_flashed_messages(with_categories=true, category_filter=['success', 'danger']) %}
+      {% for categoria, texto in avisos %}<div class="alert alert-{{ categoria }}" role="status">{{ texto }}</div>{% endfor %}
+    {% endwith %}
+    {% block conteudo %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

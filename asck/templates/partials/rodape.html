@@ -1,0 +1,45 @@
+<footer class="rodape">
+  <div class="rodape-principal">
+    <div class="container">
+      <div class="row gy-5 gx-lg-5 text-center text-lg-start">
+        <div class="col-lg-4">
+          <h2 class="rodape-titulo">Nossas Redes</h2>
+          <ul class="redes justify-content-center justify-content-lg-start">
+            {% for nome, icone, alternativa, endereco in REDES %}
+              <li><a href="{{ endereco }}" target="_blank" rel="noopener noreferrer" aria-label="{{ nome }}" title="{{ nome }}">
+                <i class="bi {{ icone }}" data-alt="{{ alternativa }}" aria-hidden="true"></i></a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div class="col-lg-8">
+          <h2 class="rodape-titulo" id="newsletter">Receba nossas novidades</h2>
+          {% with avisos = get_flashed_messages(with_categories=true, category_filter=['newsletter-success', 'newsletter-danger']) %}
+            {% for categoria, texto in avisos %}
+              <div class="alert alert-{{ categoria.split('-')[1] }} py-2" role="status">{{ texto }}</div>
+            {% endfor %}
+          {% endwith %}
+          <form class="row g-2" method="post" action="{{ url_for('publico.newsletter') }}">
+            {{ campo_csrf() }}
+            <input type="hidden" name="voltar" value="{{ request.path }}">
+            <div class="col-md"><input class="form-control" name="nome" placeholder="Nome" aria-label="Nome" maxlength="100" required></div>
+            <div class="col-md"><input class="form-control" type="email" name="email" placeholder="E-mail" aria-label="E-mail" maxlength="150" required></div>
+            <div class="col-md-auto d-grid"><button class="btn btn-asck-verde">Assinar</button></div>
+          </form>
+          <h2 class="rodape-titulo mt-4">Federações</h2>
+          <div class="federacoes justify-content-center justify-content-lg-start">
+            {% for sigla, nome, site in [('cbk', 'Confederação Brasileira de Karate', 'https://www.karatedobrasil.com/'), ('wkf', 'World Karate Federation', 'https://www.wkf.net/')] %}
+              {% set logo = logo_federacao(sigla) %}
+              <a class="federacao" href="{{ site }}" target="_blank" rel="noopener noreferrer" title="{{ nome }}">
+                {% if logo %}<img src="{{ url_for('static', filename=logo) }}" alt="{{ nome }}">
+                {% else %}<strong>{{ sigla|upper }}</strong><small>{{ nome }}</small>{% endif %}
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="rodape-base">
+    <div class="container">© {{ ano_atual }}. ASCK - Associação Sul Catarinense de Karate. Todos os direitos reservados.</div>
+  </div>
+</footer>

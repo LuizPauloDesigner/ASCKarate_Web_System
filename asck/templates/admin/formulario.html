@@ -1,0 +1,97 @@
+{% extends 'admin/base.html' %}
+{% block titulo %}{{ 'Editar notícia' if n.id else 'Nova notícia' }}{% endblock %}
+{% macro erro(campo) %}{% if erros[campo] %}<div class="invalid-feedback d-block">{{ erros[campo] }}</div>{% endif %}{% endmacro %}
+{% block conteudo %}
+<div class="admin-cabecalho">
+  <h1>{{ 'Editar notícia' if n.id else 'Nova notícia' }}</h1>
+  {% if original %}<a class="btn btn-outline-asck" href="{{ url_for('publico.noticia', slug=original.slug) }}" target="_blank" rel="noopener">{{ 'Ver no site ↗' if original.status == 'publicado' else 'Pré-visualizar ↗' }}</a>{% endif %}
+</div>
+{% if erros %}<div class="alert alert-danger" role="alert">Nada foi salvo. Corrija os campos destacados.
+  {% if request.files.get('capa') and request.files['capa'].filename %}Selecione a imagem de capa novamente.{% endif %}</div>{% endif %}
+
+{% set publicada = original and original.status == 'publicado' %}
+<form method="post" enctype="multipart/form-data" id="form-noticia" novalidate>
+  {{ campo_csrf() }}
+  {# Botão padrão (tecla Enter): mantém o status atual da notícia. #}
+  <button type="submit" name="acao" value="{{ 'publicar' if publicada else 'rascunho' }}" class="botao-padrao" tabindex="-1" aria-hidden="true"></button>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="caixa">
+        <label class="form-label" for="titulo">Título</label>
+        <input class="form-control form-control-lg {{ 'is-invalid' if erros.titulo }}" id="titulo" name="titulo" value="{{ n.titulo }}" maxlength="160" required>
+        {{ erro('titulo') }}
+
+        <label class="form-label mt-3" for="resumo">Resumo curto <small>(aparece no card da página inicial)</small></label>
+        <textarea class="form-control {{ 'is-invalid' if erros.resumo }}" id="resumo" name="resumo" rows="3" maxlength="280" data-contador="contador-resumo" required>{{ n.resumo }}</textarea>
+        <div class="contador"><span id="contador-resumo">0</span>/280</div>
+        {{ erro('resumo') }}
+
+        <span class="form-label d-block mt-3" id="rotulo-conteudo">Conteúdo completo</span>
+        <div class="editor {{ 'invalido' if erros.conteudo }}" data-upload="{{ url_for('admin.upload') }}" data-csrf="{{ token_csrf() }}">
+          <div class="editor-barra" role="toolbar" aria-label="Formatação do texto">
+            <select data-bloco aria-label="Estilo do parágrafo">
+              <option value="p">Parágrafo</option><option value="h2">Título</option><option value="h3">Subtítulo</option><option value="blockquote">Citação</option>
+            </select>
+            <button type="button" data-cmd="bold" title="Negrito (Ctrl+B)"><b>N</b></button>
+            <button type="button" data-cmd="italic" title="Itálico (Ctrl+I)"><i>I</i></button>
+            <button type="button" data-cmd="underline" title="Sublinhado (Ctrl+U)"><u>S</u></button>
+            <button type="button" data-cmd="strikeThrough" title="Tachado"><s>T</s></button>
+            <span class="separador"></span>
+            <button type="button" data-cmd="insertUnorderedList" title="Lista com marcadores">• Lista</button>
+            <button type="button" data-cmd="insertOrderedList" title="Lista numerada">1. Lista</button>
+            <span class="separador"></span>
+            <button type="button" data-cmd="justifyFull" title="Justificar (padrão)">Justificar</button>
+            <button type="button" data-cmd="justifyLeft" title="Alinhar à esquerda">Esquerda</button>
+            <button type="button" data-cmd="justifyCenter" title="Centralizar">Centro</button>
+            <button type="button" data-cmd="justifyRight" title="Alinhar à direita">Direita</button>
+            <span class="separador"></span>
+            <button type="button" data-acao="link" title="Inserir link">Link</button>
+            <button type="button" data-cmd="unlink" title="Remover link">Sem link</button>
+            <button type="button" data-acao="imagem" title="Inserir imagem no texto">Imagem</button>
+            <button type="button" data-cmd="removeFormat" title="Limpar formatação">Limpar</button>
+            <button type="button" data-cmd="undo" title="Desfazer" aria-label="Desfazer">↶</button>
+            <button type="button" data-cmd="redo" title="Refazer" aria-label="Refazer">↷</button>
+            <button type="button" data-acao="html" title="Ver código HTML" aria-pressed="false">HTML</button>
+          </div>
+          <div class="editor-area texto" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="rotulo-conteudo" lang="pt-BR" hidden></div>
+          <textarea class="editor-fonte" name="conteudo" rows="16" aria-labelledby="rotulo-conteudo">{{ n.conteudo }}</textarea>
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="editor-arquivo" hidden>
+          <div class="editor-status" role="status"></div>
+        </div>
+        {{ erro('conteudo') }}
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="caixa mb-3">
+        <p class="mb-3">Status atual:
+          <span class="selo selo-{{ original.status if original else 'rascunho' }}">{{ 'Publicado' if publicada else ('Rascunho' if original else 'Nova') }}</span></p>
+        <div class="d-grid gap-2">
+          <button class="btn btn-asck-vermelho" name="acao" value="publicar">{{ 'Atualizar publicação' if publicada else 'Publicar' }}</button>
+          <button class="btn btn-outline-secondary" name="acao" value="rascunho">{{ 'Voltar para rascunho' if publicada else 'Salvar rascunho' }}</button>
+          <a class="btn btn-link" href="{{ url_for('admin.listar') }}">Voltar à lista</a>
+        </div>
+      </div>
+      <div class="caixa mb-3">
+        <label class="form-label" for="categoria">Categoria</label>
+        <select class="form-select {{ 'is-invalid' if erros.categoria }}" id="categoria" name="categoria" required>
+          <option value="">Selecione…</option>
+          {% for c in categorias %}<option {{ 'selected' if c == n.categoria }}>{{ c }}</option>{% endfor %}
+        </select>
+        {{ erro('categoria') }}
+        <label class="form-label mt-3" for="data">Data de publicação</label>
+        <input class="form-control {{ 'is-invalid' if erros.data_publicacao }}" type="date" id="data" name="data_publicacao" value="{{ n.data_publicacao }}" required>
+        {{ erro('data_publicacao') }}
+        <small class="text-muted">Define a ordem das notícias no site.</small>
+      </div>
+      <div class="caixa">
+        <label class="form-label" for="capa">Imagem de capa</label>
+        <img id="previa-capa" class="previa-capa" alt="Prévia da capa" {% if n.capa %}src="{{ url_for('uploads', nome=n.capa) }}"{% else %}hidden{% endif %}>
+        <input class="form-control {{ 'is-invalid' if erros.capa }}" type="file" id="capa" name="capa" accept="image/jpeg,image/png,image/webp,image/gif" data-previa="previa-capa">
+        {{ erro('capa') }}
+        <small class="text-muted">JPG, PNG, WEBP ou GIF (até 10 MB). Ideal: 1200 × 750 pixels.</small>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/editor.js') }}"></script>{% endblock %}

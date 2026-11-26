@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% from 'partials/banner.html' import banner %}
+{% block titulo %}Notícias – ASCK{% endblock %}
+{% block banner %}{{ banner(categoria or 'Notícias', [('Mídias', none)] if not categoria else [('Notícias', url_for('publico.lista_noticias'))]) }}{% endblock %}
+{% block conteudo %}
+<section class="secao">
+  <div class="container">
+    <ul class="filtros">
+      <li><a class="{{ 'ativo' if not categoria }}" href="{{ url_for('publico.lista_noticias') }}">Todas</a></li>
+      {% for c in categorias %}<li><a class="{{ 'ativo' if c == categoria }}" href="{{ url_for('publico.lista_noticias', categoria=c) }}">{{ c }}</a></li>{% endfor %}
+    </ul>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+      {% for n in noticias %}<div class="col">{% include 'partials/cartao_noticia.html' %}</div>
+      {% else %}<p>Nenhuma notícia nesta categoria por enquanto.</p>{% endfor %}
+    </div>
+    {% if paginas > 1 %}
+      <nav class="mt-4" aria-label="Paginação"><ul class="pagination justify-content-center">
+        {% for i in range(1, paginas + 1) %}
+          <li class="page-item {{ 'active' if i == pagina }}"><a class="page-link" href="{{ url_for('publico.lista_noticias', pagina=i, categoria=categoria or none) }}">{{ i }}</a></li>
+        {% endfor %}
+      </ul></nav>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

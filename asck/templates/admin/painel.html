@@ -1,0 +1,19 @@
+{% extends 'admin/base.html' %}
+{% block titulo %}Dashboard{% endblock %}
+{% block conteudo %}
+<div class="admin-cabecalho">
+  <h1>Dashboard</h1>
+  <a class="btn btn-asck-vermelho" href="{{ url_for('admin.nova') }}">+ Nova Notícia</a>
+</div>
+<div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+  {% for rotulo, valor, endereco in [
+      ('Notícias publicadas', totais.publicadas, url_for('admin.listar', status='publicado')),
+      ('Rascunhos', totais.rascunhos, url_for('admin.listar', status='rascunho')),
+      ('Inscritos na newsletter', totais.inscritos, url_for('admin.contatos') ~ '#inscritos'),
+      ('Mensagens recebidas', totais.mensagens, url_for('admin.contatos'))] %}
+    <div class="col"><a class="caixa indicador h-100" href="{{ endereco }}"><strong>{{ valor }}</strong><span>{{ rotulo }}</span></a></div>
+  {% endfor %}
+</div>
+<h2 class="admin-subtitulo">Editadas recentemente</h2>
+{% with itens = ultimas %}{% include 'admin/_tabela.html' %}{% endwith %}
+{% endblock %}

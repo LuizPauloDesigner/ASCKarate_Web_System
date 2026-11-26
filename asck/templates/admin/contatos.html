@@ -1,0 +1,21 @@
+{% extends 'admin/base.html' %}
+{% block titulo %}Contatos{% endblock %}
+{% block conteudo %}
+<div class="admin-cabecalho"><h1>Mensagens recebidas</h1></div>
+{% for m in mensagens %}
+  <div class="caixa mb-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2"><strong>{{ m.assunto }} — {{ m.nome }}</strong><small>{{ m.criado_em }} (UTC)</small></div>
+    <div><a href="mailto:{{ m.email }}">{{ m.email }}</a>{% if m.telefone %} · {{ m.telefone }}{% endif %}</div>
+    <p class="mt-2 mb-0 mensagem">{{ m.mensagem }}</p>
+  </div>
+{% else %}<div class="caixa mb-3">Nenhuma mensagem ainda.</div>{% endfor %}
+<div class="admin-cabecalho mt-4" id="inscritos">
+  <h2 class="admin-subtitulo mb-0">Inscritos na newsletter</h2>
+  <a class="btn btn-asck-verde" href="{{ url_for('admin.exportar_inscritos') }}">Exportar CSV</a>
+</div>
+<div class="caixa p-0"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Nome</th><th>E-mail</th><th>Data (UTC)</th></tr></thead>
+  <tbody>{% for i in inscritos %}<tr><td>{{ i.nome }}</td><td>{{ i.email }}</td><td>{{ i.criado_em }}</td></tr>
+    {% else %}<tr><td colspan="3" class="text-center py-3">Nenhum inscrito ainda.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% from 'partials/banner.html' import banner %}
+{% block titulo %}Erro {{ codigo }} – ASCK{% endblock %}
+{% block banner %}{{ banner('Erro ' ~ codigo) }}{% endblock %}
+{% block conteudo %}
+<section class="artigo text-center"><p>{{ mensagem }}</p><a class="btn btn-asck-vermelho" href="{{ url_for('publico.inicio') }}">Ir para o início</a></section>
+{% endblock %}

@@ -1,0 +1,7 @@
+Coloque aqui os logos OFICIAIS das federações, com estes nomes:
+
+  cbk.png  (ou .svg / .webp / .jpg)  -> Confederação Brasileira de Karate
+  wkf.png  (ou .svg / .webp / .jpg)  -> World Karate Federation
+
+O rodapé passa a exibi-los automaticamente. Enquanto não houver arquivo,
+aparecem caixas de texto com as siglas.

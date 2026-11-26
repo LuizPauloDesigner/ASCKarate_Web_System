@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% from 'partials/banner.html' import banner %}
+{% block titulo %}Associados – ASCK{% endblock %}
+{% block banner %}{{ banner('Área do Associado', [('Associados', none)]) }}{% endblock %}
+{% block conteudo %}
+<section class="artigo artigo-estreito">
+  {% if usuario %}
+    <h2>Olá, {{ usuario.nome }}!</h2>
+    <p>Você está conectado à área do associado.</p>
+    <div class="aviso-pendente"><strong>Conteúdo em preparação.</strong> PENDENTE: definir o que os associados poderão consultar aqui.</div>
+    <form method="post" action="{{ url_for('publico.sair') }}">{{ campo_csrf() }}<button class="btn btn-outline-asck">Sair da conta</button></form>
+  {% else %}
+    {% if erro %}<div class="alert alert-danger" role="alert">{{ erro }}</div>{% endif %}
+    <form method="post">
+      {{ campo_csrf() }}
+      <label class="form-label" for="a-login">Login</label>
+      <input class="form-control mb-3" id="a-login" name="login" autocomplete="username" required>
+      <label class="form-label" for="a-senha">Senha</label>
+      <input class="form-control mb-3" id="a-senha" type="password" name="senha" autocomplete="current-password" required>
+      <button class="btn btn-asck-vermelho w-100">Entrar</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

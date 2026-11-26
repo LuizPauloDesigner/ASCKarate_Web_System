@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block banner %}
+<h1 class="visually-hidden">Associação Sul Catarinense de Karate</h1>
+<div id="destaques" class="carousel slide hero" data-bs-ride="carousel" data-bs-interval="6000" aria-label="Destaques">
+  <div class="carousel-indicators">
+    {% for s in slides %}
+      <button type="button" data-bs-target="#destaques" data-bs-slide-to="{{ loop.index0 }}" aria-label="Destaque {{ loop.index }}"
+              {% if loop.first %}class="active" aria-current="true"{% endif %}></button>
+    {% endfor %}
+  </div>
+  <div class="carousel-inner">
+    {% for s in slides %}
+      <div class="carousel-item {{ 'active' if loop.first }}">
+        <img src="{{ url_for('static', filename='img/' ~ s.imagem) }}" alt="">
+        <div class="legenda">
+          <div class="container">
+            <div class="legenda-caixa">
+              <h2>{{ s.titulo }}</h2>
+              <p>{{ s.texto }}</p>
+              <a class="btn btn-asck-vermelho" href="{{ url_for(s.destino[0], **s.destino[1]) }}">{{ s.botao }}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <button class="carousel-control-prev" type="button" data-bs-target="#destaques" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Anterior</span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#destaques" data-bs-slide="next">
+    <span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Próximo</span>
+  </button>
+</div>
+{% endblock %}
+
+{% block conteudo %}
+<section class="secao">
+  <div class="container">
+    <h2 class="titulo-secao">Notícias Recentes</h2>
+    {% if noticias %}
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="grade-noticias">
+        {% for n in noticias %}<div class="col">{% include 'partials/cartao_noticia.html' %}</div>{% endfor %}
+      </div>
+      <p class="text-center mt-4 mb-0"><a class="btn btn-outline-asck" href="{{ url_for('publico.lista_noticias') }}">Todas as notícias</a></p>
+    {% else %}
+      <p class="text-center">Nenhuma notícia publicada ainda.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container">
+    <h2>Seja um Associado</h2>
+    <p>Faça parte da ASCK e fortaleça o Karate Shotokan na nossa região.</p>
+    <a class="btn btn-asck-verde btn-lg" href="{{ url_for('publico.contato', assunto='associacao') }}">Associe-se Agora</a>
+  </div>
+</section>
+
+<section class="secao">
+  <div class="container">
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+      {% for c in cartoes %}
+        <div class="col">
+          <article class="card card-asck h-100 text-center">
+            <img class="card-img-top capa" src="{{ url_for('static', filename='img/' ~ c.imagem) }}" alt="" loading="lazy">
+            <div class="card-body d-flex flex-column align-items-center">
+              <h3 class="card-title text-uppercase">{{ c.titulo }}</h3>
+              <p class="card-text">{{ c.texto }}</p>
+              <a class="btn btn-asck-verde mt-auto" href="{{ url_for(c.destino[0], **c.destino[1]) }}">{{ c.botao }}</a>
+            </div>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

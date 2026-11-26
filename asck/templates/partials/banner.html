@@ -1,0 +1,17 @@
+{# Banner das páginas internas. Uso: banner(titulo, trilha, imagem) #}
+{% macro banner(titulo, trilha=[], imagem=none) %}
+<section class="banner-interno" style="--fundo: url('{{ imagem or url_for('static', filename='img/banner.jpg') }}')">
+  <div class="container">
+    <h1>{{ titulo }}</h1>
+    <nav aria-label="Trilha de navegação">
+      <ol class="trilha">
+        <li><a href="{{ url_for('publico.inicio') }}">Início</a></li>
+        {% for nome, endereco in trilha %}
+          <li>{% if endereco %}<a href="{{ endereco }}">{{ nome }}</a>{% else %}{{ nome }}{% endif %}</li>
+        {% endfor %}
+        <li aria-current="page">{{ titulo }}</li>
+      </ol>
+    </nav>
+  </div>
+</section>
+{% endmacro %}
